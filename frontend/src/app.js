@@ -350,6 +350,33 @@ export function initializeApp() {
         updateProfile();
     };
 
+    const moderateImage = async(file) => {
+        const imageBase64 = await new Promise((resolve, reject) => {
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            img.onload = () => {
+                const scale = Math.min(1, 1024 / Math.max(img.width, img.height));
+                const c = document.createElement("canvas");
+                c.width = Math.round(img.width * scale);
+                c.height = Math.round(img.height * scale);
+                c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+                URL.revokeObjectURL(url);
+                resolve(c.toDataURL("image/jpeg", 0.8).split(",")[1]);
+            };
+            img.onerror = () => reject(new Error("Could not read that image."));
+            img.src = url;
+        });
+
+        const res = await fetch("/api/moderate", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ imageBase64 })
+        });
+        if (!res.ok) throw new Error("Could not check your image. Please try again.");
+        const result = await res.json();
+        if (!result.approved) throw new Error(result.reason);
+    };
+
     const uploadListingImage = async(file) => {
         if (!file) return "";
 
@@ -360,6 +387,8 @@ export function initializeApp() {
         if (file.size > 10 * 1024 * 1024) {
             throw new Error("Image must be smaller than 10 MB.");
         }
+
+        await moderateImage(file);
 
         const safeName = file.name.toLowerCase().replace(/[^a-z0-9._-]/g, "-");
         const imagePath = `${currentUser.id}/${crypto.randomUUID()}-${safeName}`;
@@ -1966,7 +1995,9 @@ export function initializeApp() {
     return "I'm Parcel Assistant, the Pass the Parcel help bot. I can help with listing items, saving products, messaging sellers, orders and account questions. ✿";
   };
 
-  $("#botForm")?.addEventListener("submit", (event) => {
+  const botHistory = [];
+
+  $("#botForm")?.addEventListener("submit", async (event) => {
     event.preventDefault();
 
     const input = $("#botInput");
@@ -1980,12 +2011,33 @@ export function initializeApp() {
     userMessage.textContent = message;
     messages.appendChild(userMessage);
 
+    input.value = "";
+
     const botMessage = document.createElement("div");
     botMessage.className = "bot-message";
-    botMessage.textContent = getBotReply(message);
+    botMessage.textContent = "...";
     messages.appendChild(botMessage);
+    messages.scrollTop = messages.scrollHeight;
 
-    input.value = "";
+    botHistory.push({ role: "user", content: message });
+
+    let reply;
+    try {
+      const res = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: botHistory })
+      });
+      if (!res.ok) throw new Error("Chat request failed");
+      const result = await res.json();
+      reply = result.reply;
+    } catch (error) {
+      console.error("Assistant error:", error);
+      reply = getBotReply(message); // fall back to the built-in keyword answers
+    }
+
+    botHistory.push({ role: "assistant", content: reply });
+    botMessage.textContent = reply;
     messages.scrollTop = messages.scrollHeight;
   });
 
