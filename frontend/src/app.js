@@ -121,7 +121,7 @@ export function initializeApp() {
         );
 
     const getUserOrders = () =>
-        data.orders.filter((order) => order.buyer_id === currentUser ?.id);
+        data.orders.filter((order) => order.buyer_id === currentUser?.id);
 
     const addNotification = (email, message) => {
         if (!email) return;
@@ -138,10 +138,10 @@ export function initializeApp() {
     };
 
     const openModal = (id) =>
-        document.getElementById(id) ? .classList.remove("hidden");
+        document.getElementById(id)?.classList.remove("hidden");
 
     const closeModal = (id) =>
-        document.getElementById(id) ? .classList.add("hidden");
+        document.getElementById(id)?.classList.add("hidden");
 
     $$("[data-close]").forEach((button) => {
         button.addEventListener("click", () => closeModal(button.dataset.close));
@@ -160,15 +160,15 @@ export function initializeApp() {
             button.classList.toggle("active", button.dataset.authTab === tab);
         });
 
-        $("#loginForm") ? .classList.toggle("hidden", tab !== "login");
-        $("#signupForm") ? .classList.toggle("hidden", tab !== "signup");
+        $("#loginForm")?.classList.toggle("hidden", tab !== "login");
+        $("#signupForm")?.classList.toggle("hidden", tab !== "signup");
     };
 
     const showAuthScreen = () => {
         currentUser = null;
-        $("#appScreen") ? .classList.add("hidden");
-        $("#authScreen") ? .classList.remove("hidden");
-        $("#loginForm") ? .reset();
+        $("#appScreen")?.classList.add("hidden");
+        $("#authScreen")?.classList.remove("hidden");
+        $("#loginForm")?.reset();
         showAuthTab("login");
     };
 
@@ -209,7 +209,7 @@ export function initializeApp() {
 
     const profileFromRow = (profile) => ({
         id: profile.id,
-        name: profile.full_name ? .trim() || "",
+        name: profile.full_name?.trim() || "",
         email: profile.email || "",
         college: profile.college_name || "",
         collegeDomain: profile.college_domain || "",
@@ -233,7 +233,7 @@ export function initializeApp() {
         }
 
         const result = profileFromRow(profile);
-        result.email || = authUser.email || "";
+        result.email ||= authUser.email || "";
         sellerProfiles.set(result.id, result);
 
         return result;
@@ -281,7 +281,7 @@ export function initializeApp() {
 
     const mapSupabaseListing = (row, signedPhoto = "") => {
         const seller = sellerProfiles.get(row.seller_id);
-        const isOwner = row.seller_id === currentUser ?.id;
+        const isOwner = row.seller_id === currentUser?.id;
 
         return {
             id: row.id,
@@ -294,9 +294,9 @@ export function initializeApp() {
             type: row.listing_type,
             photo: signedPhoto,
             imagePath: row.image_url || "",
-            ownerName: seller ? .name || (isOwner ? currentUser.name : ""),
-            ownerEmail: seller ? .email || (isOwner ? currentUser.email : ""),
-            college: seller ? .college || (isOwner ? currentUser.college : ""),
+            ownerName: seller?.name || (isOwner ? currentUser.name : ""),
+            ownerEmail: seller?.email || (isOwner ? currentUser.email : ""),
+            college: seller?.college || (isOwner ? currentUser.college : ""),
             createdAt: new Date(row.created_at).getTime()
         };
     };
@@ -313,7 +313,7 @@ export function initializeApp() {
             return "";
         }
 
-        return imageData ? .signedUrl || "";
+        return imageData?.signedUrl || "";
     };
 
     const fetchListings = async() => {
@@ -486,7 +486,7 @@ export function initializeApp() {
         updateProfile();
 
         if (activePage === "profileSub") {
-            const title = $("#profileSubTitle") ? .textContent;
+            const title = $("#profileSubTitle")?.textContent;
             if (title === "My orders") renderOrders();
         }
     };
@@ -574,7 +574,7 @@ export function initializeApp() {
 
             // Supabase returns no error when Row Level Security silently
             // blocks a delete, so confirm a row was actually removed.
-            if (!deletedRows ? .length) {
+            if (!deletedRows?.length) {
                 throw new Error(
                     "Order was not removed. Check the DELETE policy on the orders table in Supabase."
                 );
@@ -605,10 +605,10 @@ export function initializeApp() {
         };
 
         Object.values(pageMap).forEach((id) => {
-            document.getElementById(id) ? .classList.remove("active");
+            document.getElementById(id)?.classList.remove("active");
         });
 
-        document.getElementById(pageMap[page]) ? .classList.add("active");
+        document.getElementById(pageMap[page])?.classList.add("active");
 
         $$(".nav-btn").forEach((button) => {
             button.classList.toggle("active", button.dataset.page === page);
@@ -626,8 +626,8 @@ export function initializeApp() {
         button.addEventListener("click", () => showPage(button.dataset.page));
     });
 
-    $("#homeLogo") ? .addEventListener("click", () => showPage("explore"));
-    $("#headerProfile") ? .addEventListener("click", () => showPage("profile"));
+    $("#homeLogo")?.addEventListener("click", () => showPage("explore"));
+    $("#headerProfile")?.addEventListener("click", () => showPage("profile"));
 
     $$("[data-go]").forEach((button) => {
         button.addEventListener("click", () => showPage(button.dataset.go));
@@ -639,8 +639,8 @@ export function initializeApp() {
         currentUser = user;
         sellerProfiles.set(user.id, user);
 
-        $("#authScreen") ? .classList.add("hidden");
-        $("#appScreen") ? .classList.remove("hidden");
+        $("#authScreen")?.classList.add("hidden");
+        $("#appScreen")?.classList.remove("hidden");
 
         updateProfile();
         await fetchListings();
@@ -653,7 +653,7 @@ export function initializeApp() {
 
     // ---------- SIGN UP ----------
 
-    $("#signupForm") ? .addEventListener("submit", async(event) => {
+    $("#signupForm")?.addEventListener("submit", async(event) => {
         event.preventDefault();
 
         const name = $("#signupName").value.trim();
@@ -723,7 +723,7 @@ export function initializeApp() {
 
     // ---------- LOG IN ----------
 
-    $("#loginForm") ? .addEventListener("submit", async(event) => {
+    $("#loginForm")?.addEventListener("submit", async(event) => {
         event.preventDefault();
 
         const college = $("#loginCollege").value;
@@ -770,7 +770,7 @@ export function initializeApp() {
 
     // ---------- LOG OUT ----------
 
-    $("#logoutBtn") ? .addEventListener("click", async() => {
+    $("#logoutBtn")?.addEventListener("click", async() => {
         try {
             if (messageSubscription) {
                 await supabase.removeChannel(messageSubscription);
@@ -834,10 +834,10 @@ export function initializeApp() {
     const renderListings = () => {
         if (!$("#listingGrid")) return;
 
-        const search = ($("#searchInput") ? .value || "").toLowerCase();
-        const type = $("#typeFilter") ? .value || "All";
-        const condition = $("#conditionFilter") ? .value || "All";
-        const sort = $("#sortSelect") ? .value || "newest";
+        const search = ($("#searchInput")?.value || "").toLowerCase();
+        const type = $("#typeFilter")?.value || "All";
+        const condition = $("#conditionFilter")?.value || "All";
+        const sort = $("#sortSelect")?.value || "newest";
 
         let listings = [...data.listings].filter((item) => {
             const matchesCategory =
@@ -868,10 +868,10 @@ export function initializeApp() {
         $("#emptyListings").classList.toggle("hidden", listings.length !== 0);
     };
 
-    $("#searchInput") ? .addEventListener("input", renderListings);
-    $("#sortSelect") ? .addEventListener("change", renderListings);
-    $("#typeFilter") ? .addEventListener("change", renderListings);
-    $("#conditionFilter") ? .addEventListener("change", renderListings);
+    $("#searchInput")?.addEventListener("input", renderListings);
+    $("#sortSelect")?.addEventListener("change", renderListings);
+    $("#typeFilter")?.addEventListener("change", renderListings);
+    $("#conditionFilter")?.addEventListener("change", renderListings);
 
     $$("[data-category]").forEach((button) => {
         button.addEventListener("click", () => {
@@ -885,11 +885,11 @@ export function initializeApp() {
         });
     });
 
-    $("#filterToggle") ? .addEventListener("click", () => {
-        $("#filterDropdown") ? .classList.toggle("hidden");
+    $("#filterToggle")?.addEventListener("click", () => {
+        $("#filterDropdown")?.classList.toggle("hidden");
     });
 
-    $("#clearFilters") ? .addEventListener("click", () => {
+    $("#clearFilters")?.addEventListener("click", () => {
         $("#searchInput").value = "";
         $("#sortSelect").value = "newest";
         $("#typeFilter").value = "All";
@@ -942,7 +942,7 @@ export function initializeApp() {
             $("#savedGrid").innerHTML = savedListings.map(listingCard).join("");
         }
 
-        $("#emptySaved") ? .classList.toggle("hidden", savedListings.length !== 0);
+        $("#emptySaved")?.classList.toggle("hidden", savedListings.length !== 0);
     };
 
     // ---------- LISTING DETAILS ----------
@@ -987,7 +987,7 @@ export function initializeApp() {
         openModal("itemModal");
     };
 
-    $("#contactSellerBtn") ? .addEventListener("click", async() => {
+    $("#contactSellerBtn")?.addEventListener("click", async() => {
         if (!selectedListing) return;
 
         if (selectedListing.sellerId === currentUser.id) {
@@ -997,12 +997,12 @@ export function initializeApp() {
         await openChat(selectedListing);
     });
 
-    $("#orderItemBtn") ? .addEventListener("click", async() => {
+    $("#orderItemBtn")?.addEventListener("click", async() => {
         if (!selectedListing || !currentUser) return;
         await createOrder(selectedListing);
     });
 
-    $("#viewInterestedBtn") ? .addEventListener("click", () => {
+    $("#viewInterestedBtn")?.addEventListener("click", () => {
         if (!selectedListing) return;
         closeModal("itemModal");
         showInterestedPeople(selectedListing.id);
@@ -1010,12 +1010,12 @@ export function initializeApp() {
 
     // ---------- CREATE LISTING / PHOTO ----------
 
-    $("#photoUpload") ? .addEventListener("click", (event) => {
+    $("#photoUpload")?.addEventListener("click", (event) => {
         if (event.target.closest("#photoRemoveBtn")) return;
-        $("#itemPhoto") ? .click();
+        $("#itemPhoto")?.click();
     });
 
-    $("#itemPhoto") ? .addEventListener("change", (event) => {
+    $("#itemPhoto")?.addEventListener("change", (event) => {
         const file = event.target.files[0];
         if (!file) return;
 
@@ -1038,14 +1038,14 @@ export function initializeApp() {
         reader.onload = () => {
             $("#photoPreview").src = reader.result;
             $("#photoPreview").classList.remove("hidden");
-            $(".photo-placeholder") ? .classList.add("hidden");
-            $("#photoRemoveBtn") ? .classList.remove("hidden");
+            $(".photo-placeholder")?.classList.add("hidden");
+            $("#photoRemoveBtn")?.classList.remove("hidden");
         };
 
         reader.readAsDataURL(file);
     });
 
-    $("#photoRemoveBtn") ? .addEventListener("click", (event) => {
+    $("#photoRemoveBtn")?.addEventListener("click", (event) => {
         event.preventDefault();
         event.stopPropagation();
 
@@ -1054,10 +1054,10 @@ export function initializeApp() {
         $("#photoPreview").src = "";
         $("#photoPreview").classList.add("hidden");
         $("#photoRemoveBtn").classList.add("hidden");
-        $(".photo-placeholder") ? .classList.remove("hidden");
+        $(".photo-placeholder")?.classList.remove("hidden");
     });
 
-    $("#listingForm") ? .addEventListener("submit", async(event) => {
+    $("#listingForm")?.addEventListener("submit", async(event) => {
         event.preventDefault();
 
         if (!currentUser) return showToast("Please log in first.");
@@ -1090,8 +1090,8 @@ export function initializeApp() {
             $("#itemPhoto").value = "";
             $("#photoPreview").src = "";
             $("#photoPreview").classList.add("hidden");
-            $("#photoRemoveBtn") ? .classList.add("hidden");
-            $(".photo-placeholder") ? .classList.remove("hidden");
+            $("#photoRemoveBtn")?.classList.add("hidden");
+            $(".photo-placeholder")?.classList.remove("hidden");
 
             renderListings();
             updateProfile();
@@ -1283,7 +1283,7 @@ export function initializeApp() {
                 const buyerIds = [...new Set((orders || []).map((order) => order.buyer_id))];
                 await fetchProfiles(buyerIds);
 
-                if (!orders ? .length) {
+                if (!orders?.length) {
                     $("#profileSubContent").innerHTML =
                         "<p class='muted'>Nobody has placed an order for this listing yet.</p>";
                     return;
