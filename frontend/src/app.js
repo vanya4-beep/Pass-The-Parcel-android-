@@ -113,7 +113,7 @@ export function initializeApp() {
         `₹${Number(price).toLocaleString("en-IN")}`;
 
     const getUserListings = () =>
-        data.listings.filter((item) => item.sellerId === currentUser ? .id);
+        data.listings.filter((item) => item.sellerId === currentUser?.id);
 
     const getUserSaved = () =>
         data.saved.filter((id) =>
