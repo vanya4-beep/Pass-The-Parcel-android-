@@ -121,7 +121,7 @@ export function initializeApp() {
         );
 
     const getUserOrders = () =>
-        data.orders.filter((order) => order.buyer_id === currentUser ? .id);
+        data.orders.filter((order) => order.buyer_id === currentUser ?.id);
 
     const addNotification = (email, message) => {
         if (!email) return;
@@ -281,7 +281,7 @@ export function initializeApp() {
 
     const mapSupabaseListing = (row, signedPhoto = "") => {
         const seller = sellerProfiles.get(row.seller_id);
-        const isOwner = row.seller_id === currentUser ? .id;
+        const isOwner = row.seller_id === currentUser ?.id;
 
         return {
             id: row.id,
