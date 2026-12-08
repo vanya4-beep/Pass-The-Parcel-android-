@@ -17,7 +17,11 @@ export default async function handler(req, res) {
       })
     });
     const data = await r.json();
-    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't answer that.";
+    if (data.error) {
+      console.error("Gemini error:", data.error);
+      return res.json({ reply: "Sorry, I couldn't answer that. (Debug: " + data.error.message + ")" });
+    }
+    const reply = data.candidates?.[0]?.content?.parts?.[0]?.text || "Sorry, I couldn't answer that. (Debug: empty reply)";
     res.json({ reply });
   } catch (e) {
     console.error(e);

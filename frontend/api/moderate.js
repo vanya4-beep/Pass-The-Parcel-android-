@@ -22,6 +22,11 @@ export default async function handler(req, res) {
     });
     const data = await r.json();
 
+    if (data.error) {
+      console.error("Gemini error:", data.error);
+      return res.status(500).json({ approved: false, reason: "Photo check unavailable: " + data.error.message });
+    }
+
     if (data.promptFeedback?.blockReason || !data.candidates?.length) {
       return res.json({ approved: false, reason: "This photo isn't allowed on Pass the Parcel." });
     }
